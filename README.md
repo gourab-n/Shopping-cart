@@ -91,10 +91,47 @@ Models (Product, User, Cart, Coupon, Session, ...)
 classDiagram
     direction TB
 
+    %% ===== Enums =====
     class CouponType {
         <<enumeration>>
         FLAT
         PERCENT
+    }
+
+    %% ===== Models =====
+    class Product {
+        +String productId
+        +String productName
+        +BigInteger price
+        +String description
+    }
+
+    class User {
+        +String userId
+        +String name
+        +String email
+        +String phone
+        +String passwordHash
+    }
+
+    class Session {
+        +String sessionId
+        +String userId
+        +LocalDateTime expiry
+    }
+
+    class CartItem {
+        +String productId
+        +int qty
+        +setQty(qty)
+    }
+
+    class Cart {
+        +String userId
+        +ConcurrentHashMap~String,CartItem~ items
+        +String couponCode
+        +getItems() Collection
+        +setCouponCode(code)
     }
 
     class Coupon {
@@ -105,19 +142,139 @@ classDiagram
         +BigInteger flatAmount
         +int percent
         +BigInteger maxDiscount
-        +flat(...) Coupon
-        +percent(...) Coupon
+        +flat(...) Coupon$
+        +percent(...) Coupon$
     }
 
+    class CartTotal {
+        +BigInteger subtotal
+        +BigInteger discount
+        +BigInteger total
+        +String appliedCouponCode
+    }
+
+    class CheckoutResult {
+        +String orderId
+        +String userId
+        +List~CartItem~ items
+        +BigInteger subtotal
+        +BigInteger discount
+        +BigInteger total
+        +String couponCode
+        +LocalDateTime checkedOutAt
+    }
+
+    Cart "1" *-- "*" CartItem : items
+    Cart --> Coupon : couponCode
+    Coupon --> CouponType
+    Session --> User : userId
+    CheckoutResult --> CartItem : items
+    CheckoutResult --> User : userId
+
+    %% ===== Repositories =====
+    class ProductRepo {
+        <<interface>>
+        +findAll() List~Product~
+        +findById(id) Optional~Product~
+        +save(product) Product
+    }
+    class InMemoryProductRepo
+
+    class UserRepo {
+        <<interface>>
+        +findById(id) Optional~User~
+        +findByEmail(email) Optional~User~
+        +save(user) User
+    }
+    class InMemoryUserRepo
+
+    class InventoryRepo {
+        <<interface>>
+        +getQty(productId) int
+        +increment(productId, qty)
+        +decrement(productId, qty)
+    }
+    class InMemoryInventoryRepo
+
+    class CartRepo {
+        <<interface>>
+        +findByUserId(userId) Optional~Cart~
+        +save(cart) Cart
+        +getOrCreate(userId) Cart
+    }
+    class InMemoryCartRepo
+
+    class CouponRepo {
+        <<interface>>
+        +findByCode(code) Optional~Coupon~
+        +save(coupon) Coupon
+    }
+    class InMemoryCouponRepo
+
+    class AuthRepo {
+        <<interface>>
+        +save(session) Session
+        +findBySessionId(id) Optional~Session~
+        +delete(sessionId)
+    }
+    class InMemoryAuthRepo
+
+    ProductRepo <|.. InMemoryProductRepo
+    UserRepo <|.. InMemoryUserRepo
+    InventoryRepo <|.. InMemoryInventoryRepo
+    CartRepo <|.. InMemoryCartRepo
+    CouponRepo <|.. InMemoryCouponRepo
+    AuthRepo <|.. InMemoryAuthRepo
+
+    ProductRepo ..> Product
+    UserRepo ..> User
+    CartRepo ..> Cart
+    CouponRepo ..> Coupon
+    AuthRepo ..> Session
+
+    %% ===== Coupon strategies =====
     class DiscountStrategy {
         <<interface>>
         +compute(coupon, subtotal) BigInteger
     }
-
     class FlatDiscountStrategy
     class PercentDiscountStrategy
     class DiscountStrategyFactory {
         +getStrategy(type) DiscountStrategy
+    }
+
+    DiscountStrategy <|.. FlatDiscountStrategy
+    DiscountStrategy <|.. PercentDiscountStrategy
+    DiscountStrategyFactory --> DiscountStrategy
+    DiscountStrategyFactory --> CouponType
+    DiscountStrategy ..> Coupon
+
+    %% ===== Services =====
+    class UserService {
+        +register(...) User
+        +getUser(userId) User
+        +getUserByEmail(email) User
+        +verifyPassword(user, password) boolean
+    }
+
+    class AuthService {
+        +signup(...) String
+        +login(email, password) String
+        +validateSession(sessionId) String
+        +logout(sessionId)
+    }
+
+    class ProductService {
+        +listProducts() List~Product~
+        +getProduct(productId) Product
+    }
+
+    class InventoryService {
+        +getStock(productId) int
+        +hasStock(productId, qty) boolean
+        +assertStock(productId, qty)
+        +incrementStock(productId, qty)
+        +decrement(productId, qty)
     }
 
     class CouponService {
@@ -132,26 +289,49 @@ classDiagram
     class CartService {
         +getCart(sessionId) Cart
         +addItem(...) Cart
+        +updateQty(...) Cart
+        +removeItem(...) Cart
         +applyCoupon(...) Cart
         +clearCoupon(...) Cart
         +clearCart(...) Cart
+        +clearCartUnlocked(cart)
     }
 
     class CheckoutService {
         +checkout(sessionId) CheckoutResult
     }
 
-    Coupon --> CouponType
-    DiscountStrategy <|.. FlatDiscountStrategy
-    DiscountStrategy <|.. PercentDiscountStrategy
-    DiscountStrategyFactory --> DiscountStrategy
-    CouponService --> DiscountStrategyFactory
+    class MoneyUtils {
+        <<utility>>
+        +rupeesToPaise(amount) BigInteger$
+        +percentOf(amount, percent) BigInteger$
+        +subtract(a, b) BigInteger$
+        +format(paise) String$
+    }
+
+    UserService --> UserRepo
+    AuthService --> AuthRepo
+    AuthService --> UserService
+    ProductService --> ProductRepo
+    InventoryService --> InventoryRepo
     CouponService --> CouponRepo
+    CouponService --> DiscountStrategyFactory
+    PricingService --> ProductRepo
     PricingService --> CouponService
-    CartService --> CouponService
+    PricingService ..> CartTotal
+    PricingService ..> MoneyUtils
+    CartService --> CartRepo
+    CartService --> ProductService
+    CartService --> InventoryService
     CartService --> AuthService
+    CartService --> CouponService
     CheckoutService --> CartService
     CheckoutService --> PricingService
+    CheckoutService --> ProductRepo
+    CheckoutService --> InventoryService
+    CheckoutService --> AuthService
+    CheckoutService ..> CheckoutResult
+    PercentDiscountStrategy ..> MoneyUtils
 ```
 
 
