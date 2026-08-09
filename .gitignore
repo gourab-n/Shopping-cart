@@ -1,0 +1,13 @@
+# Compiled output
+out/
+target/
+*.class
+
+# IDE (keep .vscode/settings.json if you want shared Java project config)
+# Uncomment the next line to ignore all VS Code/Cursor settings:
+# .vscode/
+
+# OS
+Thumbs.db
+Desktop.ini
+.DS_Store

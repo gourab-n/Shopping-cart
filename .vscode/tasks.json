@@ -1,0 +1,18 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "javac: build",
+      "type": "shell",
+      "command": "New-Item -ItemType Directory -Force -Path out | Out-Null; javac -d out (Get-ChildItem -Recurse -Filter '*.java' src | ForEach-Object { $_.FullName })",
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": ["$javac"],
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      }
+    }
+  ]
+}
