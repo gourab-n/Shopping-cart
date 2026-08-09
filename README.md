@@ -375,7 +375,7 @@ shopping-cart/
 ├── README.md
 ├── src/
 │   ├── Main.java                 # Interactive console
-│   ├── FlowSmokeTest.java        # Non-interactive flow checks
+│   ├── CriticalFlowTest.java     # Critical flows + concurrency checks
 │   ├── enums/CouponType.java
 │   ├── models/                   # Product, User, Cart, Coupon, ...
 │   ├── util/MoneyUtils.java
@@ -399,14 +399,14 @@ shopping-cart/
 Requires **Java 11+** (uses `var`, `LocalDateTime`).
 
 ```bash
-# Compile
+# Compile (from project root)
 javac -d out (Get-ChildItem -Recurse -Filter *.java -Path src | % { $_.FullName })
 
 # Interactive store
 java -cp out Main
 
-# Smoke tests (auth, cart, coupons, checkout)
-java -cp out FlowSmokeTest
+# Critical flows + concurrency tests
+java -cp out CriticalFlowTest
 ```
 
 On bash/macOS:
@@ -415,8 +415,10 @@ On bash/macOS:
 find src -name "*.java" > sources.txt
 javac -d out @sources.txt
 java -cp out Main
+java -cp out CriticalFlowTest
 ```
 
+`src/CriticalFlowTest.java` covers signup/login, cart isolation & edge cases (qty 0 / last item), auth gating across users, coupon/discount math, checkout, and concurrency (no oversell, exact parallel inc/dec, same-user cart adds).
 ---
 
 

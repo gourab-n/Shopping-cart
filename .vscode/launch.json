@@ -10,6 +10,16 @@
       "classPaths": ["${workspaceFolder}/out"],
       "modulePaths": [],
       "preLaunchTask": "javac: build"
+    },
+    {
+      "type": "java",
+      "name": "Launch CriticalFlowTest",
+      "request": "launch",
+      "mainClass": "CriticalFlowTest",
+      "cwd": "${workspaceFolder}",
+      "classPaths": ["${workspaceFolder}/out"],
+      "modulePaths": [],
+      "preLaunchTask": "javac: build"
     }
   ]
 }
