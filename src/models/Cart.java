@@ -1,24 +1,31 @@
 package models;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.Collection;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class Cart {
     private final String userId;
-    private final List<CartItem> items;
-    private String couponCode;
+    private final Map<String, CartItem> itemsByProductId;
+    private volatile String couponCode;
 
     public Cart(String userId) {
         this.userId = userId;
-        this.items = new ArrayList<>();
+        this.itemsByProductId = new ConcurrentHashMap<>();
     }
 
     public String getUserId() {
         return userId;
     }
 
-    public List<CartItem> getItems() {
-        return items;
+    /** Live concurrent view of cart lines (keyed by productId). */
+    public Map<String, CartItem> getItemsByProductId() {
+        return itemsByProductId;
+    }
+
+    /** Snapshot-friendly collection for pricing/checkout iteration. */
+    public Collection<CartItem> getItems() {
+        return itemsByProductId.values();
     }
 
     public String getCouponCode() {

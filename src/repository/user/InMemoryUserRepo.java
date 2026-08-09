@@ -1,10 +1,12 @@
 package repository.user;
 
 import models.User;
-import java.util.*;
+import java.util.Map;
+import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class InMemoryUserRepo implements UserRepo {
-    private final Map<String, User> users = new HashMap<>();
+    private final Map<String, User> users = new ConcurrentHashMap<>();
 
     @Override
     public Optional<User> findById(String userId) {

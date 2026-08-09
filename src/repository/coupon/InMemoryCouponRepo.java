@@ -1,10 +1,12 @@
 package repository.coupon;
 
 import models.Coupon;
-import java.util.*;
+import java.util.Map;
+import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class InMemoryCouponRepo implements CouponRepo {
-    private final Map<String, Coupon> coupons = new HashMap<>();
+    private final Map<String, Coupon> coupons = new ConcurrentHashMap<>();
 
     @Override
     public Optional<Coupon> findByCode(String code) {

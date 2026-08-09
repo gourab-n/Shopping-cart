@@ -1,10 +1,12 @@
 package repository.auth;
 
 import models.Session;
-import java.util.*;
+import java.util.Map;
+import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class InMemoryAuthRepo implements AuthRepo {
-    private final Map<String, Session> sessions = new HashMap<>();
+    private final Map<String, Session> sessions = new ConcurrentHashMap<>();
 
     @Override
     public Session save(Session session) {

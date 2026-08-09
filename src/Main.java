@@ -73,9 +73,9 @@ public class Main {
         CartService cartService = new CartService(
                 cartRepo, productService, inventoryService, authService, couponService);
         CheckoutService checkoutService = new CheckoutService(
-                cartService, pricingService, productRepo, inventoryRepo, authService);
+                cartService, pricingService, productRepo, inventoryService, authService);
 
-        seedProducts(productRepo, inventoryRepo);
+        seedProducts(productRepo, inventoryService);
         seedCoupons(couponRepo);
         seedUsers(userService);
 
@@ -355,16 +355,16 @@ public class Main {
         }
     }
 
-    private static void seedProducts(ProductRepo repo, InventoryRepo inventory) {
+    private static void seedProducts(ProductRepo repo, InventoryService inventory) {
         repo.save(new Product("p1", "Wireless Mouse",
                 MoneyUtils.rupeesToPaise(29.99), "Ergonomic wireless mouse"));
         repo.save(new Product("p2", "Mechanical Keyboard",
                 MoneyUtils.rupeesToPaise(89.99), "RGB mechanical keyboard"));
         repo.save(new Product("p3", "USB-C Hub",
                 MoneyUtils.rupeesToPaise(45.00), "7-in-1 USB-C hub"));
-        inventory.setQty("p1", 50);
-        inventory.setQty("p2", 2);
-        inventory.setQty("p3", 50);
+        inventory.incrementStock("p1", 50);
+        inventory.incrementStock("p2", 2);
+        inventory.incrementStock("p3", 50);
     }
 
     private static void seedCoupons(CouponRepo repo) {

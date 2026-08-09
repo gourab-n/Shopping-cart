@@ -1,10 +1,14 @@
 package repository.product;
 
 import models.Product;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class InMemoryProductRepo implements ProductRepo {
-    private final Map<String, Product> products = new HashMap<>();
+    private final Map<String, Product> products = new ConcurrentHashMap<>();
 
     @Override
     public List<Product> findAll() {
