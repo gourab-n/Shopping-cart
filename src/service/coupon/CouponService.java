@@ -1,10 +1,10 @@
 package service.coupon;
 
+import java.math.BigInteger;
 import models.Coupon;
 import repository.coupon.CouponRepo;
 import service.coupon.strategy.DiscountStrategy;
 import service.coupon.strategy.DiscountStrategyFactory;
-import java.math.BigInteger;
 
 public class CouponService {
     private final CouponRepo couponRepo;
